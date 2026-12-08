@@ -1,0 +1,9 @@
+{
+  "name": "onboarding-that-sticks",
+  "version": "1.0.0",
+  "description": "Use when designing, building, or reviewing app onboarding, first-run experience, sign-up flow, permission prompts, or empty states (iOS/SwiftUI, React Native, web) so new users reach their first win instead of bouncing.",
+  "author": { "name": "mes28io" },
+  "homepage": "https://github.com/mes28io/skills",
+  "repository": "https://github.com/mes28io/skills",
+  "license": "MIT"
+}

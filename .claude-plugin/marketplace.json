@@ -1,9 +1,26 @@
 {
   "name": "mes28io-skills",
-  "owner": { "name": "mes28io" },
-  "metadata": { "description": "Daily skill drops that make your coding agent ship better apps." },
+  "owner": {
+    "name": "mes28io"
+  },
+  "metadata": {
+    "description": "Daily skill drops that make your coding agent ship better apps."
+  },
   "plugins": [
-    { "name": "uncheap-the-ui", "source": "./plugins/uncheap-the-ui", "description": "12 rules that stop your agent from shipping cheap-feeling UI." },
-    { "name": "paywall-that-converts", "source": "./plugins/paywall-that-converts", "description": "12 rules for paywalls that convert through clarity, not tricks." }
+    {
+      "name": "uncheap-the-ui",
+      "source": "./plugins/uncheap-the-ui",
+      "description": "12 rules that stop your agent from shipping cheap-feeling UI."
+    },
+    {
+      "name": "paywall-that-converts",
+      "source": "./plugins/paywall-that-converts",
+      "description": "12 rules for paywalls that convert through clarity, not tricks."
+    },
+    {
+      "name": "onboarding-that-sticks",
+      "source": "./plugins/onboarding-that-sticks",
+      "description": "12 rules for onboarding that gets new users to their first win."
+    }
   ]
 }
