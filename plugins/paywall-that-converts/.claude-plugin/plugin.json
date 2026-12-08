@@ -1,0 +1,9 @@
+{
+  "name": "paywall-that-converts",
+  "version": "1.0.0",
+  "description": "Use when designing, building, or reviewing a paywall, subscription screen, trial offer, upgrade flow, or cancellation flow (iOS/SwiftUI, React Native, web) so it converts through clarity and trust instead of tricks.",
+  "author": { "name": "mes28io" },
+  "homepage": "https://github.com/mes28io/skills",
+  "repository": "https://github.com/mes28io/skills",
+  "license": "MIT"
+}

@@ -1,0 +1,222 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Skill drop stage</title>
+<link rel="stylesheet" href="phone.css">
+<style>
+  :root { --accent: #FF5A1F; --bg: #F3F0EC; --ink: #1C1917; --muted: #A29C96; --slot: #E9E4DE; --dash: #CDC5BC; }
+  html, body { margin: 0; width: 1080px; height: 1080px; overflow: hidden; background: var(--bg); }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: var(--ink); }
+  #stage { position: absolute; inset: 0; background: radial-gradient(900px 700px at 72% 52%, #FBF9F6 0%, var(--bg) 60%, #EEEAE5 100%); }
+  .cap { position: absolute; left: 0; right: 0; top: 52px; text-align: center; font-size: 26px; font-weight: 600; letter-spacing: -.4px; }
+  .cap span { color: var(--muted); font-weight: 500; }
+  .drop { position: absolute; left: 44px; top: 48px; font-size: 15px; font-weight: 700; letter-spacing: .8px; color: var(--muted); }
+
+  #phone { position: absolute; left: 576px; top: 128px; transform-origin: 50% 50%; }
+  #screen { position: relative; width: 390px; height: 844px; border-radius: 54px; overflow: hidden; background: #fff; isolation: isolate; }
+  #screen > .lay { position: absolute; inset: 0; }
+  #fx { position: absolute; inset: 0; z-index: 70; pointer-events: none; }
+
+  #slot { position: absolute; left: 175px; top: 440px; width: 170px; height: 170px; border-radius: 42px; background: var(--slot); box-shadow: inset 0 2px 6px rgba(60,40,20,.07); }
+  #slot::after { content: ""; position: absolute; inset: 18px; border-radius: 28px; border: 2px dashed var(--dash); }
+  #tile { position: absolute; left: 175px; top: 440px; width: 170px; height: 170px; border-radius: 42px; background: #fff;
+    box-shadow: 0 1px 0 #fff inset, 0 16px 36px rgba(60,40,20,.13), 0 2px 6px rgba(60,40,20,.06); display: grid; place-items: center; transform-origin: 50% 50%; z-index: 20; }
+  #tile svg { width: 92px; height: 92px; }
+  #label { position: absolute; left: 110px; width: 300px; top: 640px; text-align: center; font-size: 30px; font-weight: 700; letter-spacing: -.6px; }
+  #rule { position: absolute; left: 80px; width: 360px; top: 690px; text-align: center; font-size: 19px; line-height: 1.35; color: #78716C; font-weight: 500; }
+  #count { position: absolute; left: 110px; width: 300px; top: 386px; text-align: center; font-size: 16px; font-weight: 600; color: var(--muted); letter-spacing: .6px; }
+  #cursor { position: absolute; left: 0; top: 0; width: 40px; height: 40px; z-index: 100; transform-origin: 6px 4px; }
+
+  #end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg); opacity: 0; }
+  #end .mk { width: 150px; height: 150px; border-radius: 38px; background: #fff; display: grid; place-items: center; box-shadow: 0 14px 34px rgba(0,0,0,.1); }
+  #end .mk svg { width: 82px; height: 82px; }
+  #end .no { margin-top: 34px; font-size: 17px; font-weight: 700; letter-spacing: 1px; color: var(--accent); }
+  #end h1 { font-size: 64px; letter-spacing: -2px; margin: 8px 0 10px; font-weight: 800; }
+  #end p { font-size: 26px; color: #57534E; margin: 0; font-weight: 500; letter-spacing: -.3px; }
+  #end .cmd { margin-top: 42px; font: 500 21px/1 "SF Mono", ui-monospace, Menlo, monospace; background: var(--ink); color: #fff; padding: 22px 28px; border-radius: 18px; letter-spacing: -.3px; box-shadow: 0 14px 30px rgba(28,25,23,.18); }
+  #end .cmd b { color: var(--accent); font-weight: 500; filter: brightness(1.25); }
+  #end .tags { margin-top: 26px; display: flex; gap: 10px; }
+  #end .tags span { font-size: 17px; font-weight: 600; color: #57534E; border: 1.5px solid #DDD5CC; background: #FBF9F6; padding: 9px 16px; border-radius: 20px; }
+  #end .url { margin-top: 22px; font-size: 19px; color: #78716C; font-weight: 500; }
+</style></head>
+<body>
+<div id="stage">
+  <div class="drop" id="dropno"></div>
+  <div class="cap" id="cap"></div>
+  <div id="count"></div>
+  <div id="slot"></div>
+  <div id="label"></div>
+  <div id="rule"></div>
+  <div id="phone" class="phone"><i class="btn-side b-act"></i><i class="btn-side b-vu"></i><i class="btn-side b-vd"></i><i class="btn-side b-pw"></i>
+    <div id="screen"><div class="island"></div><div class="lay" id="L0"></div><div class="lay" id="L1"></div><div class="lay" id="L2"></div><canvas id="fx" width="390" height="844"></canvas></div></div>
+  <div id="tile"></div>
+  <svg id="cursor" viewBox="0 0 40 40"><path d="M6 4 L6 30 L12.5 24 L17 34 L21.5 32 L17 22.5 L26 22.5 Z" fill="#111" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
+  <div id="end"><div class="mk" id="endmk"></div><div class="no" id="endno"></div><h1 id="endtitle"></h1><p id="endtag"></p>
+    <div class="cmd" id="endcmd"></div><div class="tags" id="endtags"></div><div class="url" id="endurl"></div></div>
+</div>
+
+<script>
+// ---- load the drop: stage.html?drop=<path to drop folder, relative to this file> ----
+const DROP_DIR = (new URLSearchParams(location.search).get('drop') || '').replace(/\/?$/, '/');
+const load = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+const css = (href) => new Promise((res) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = res; l.onerror = res; document.head.appendChild(l); });
+
+(async () => {
+  await load(DROP_DIR + 'drop.js');
+  const D = window.DROP;
+  for (const c of D.css || []) await css(DROP_DIR + c);
+  for (const j of D.js || []) await load(DROP_DIR + j);
+  await document.fonts.ready;
+  init(D);
+  window.READY = true;
+})();
+
+function init(D) {
+  const S = D.screens();                       // { before: [...html], after: [...html], meta: [{name, rule}] }
+  const r = document.documentElement.style;
+  if (D.accent) r.setProperty('--accent', D.accent);
+  const $ = id => document.getElementById(id);
+  $('tile').innerHTML = D.mark; $('endmk').innerHTML = D.mark;
+  $('cap').innerHTML = `${D.caption[0]} <span>${D.caption[1]}</span>`;
+  $('dropno').textContent = D.num ? `SKILL DROP #${D.num}` : '';
+  $('endno').textContent = D.num ? `SKILL DROP #${D.num}` : '';
+  $('endtitle').textContent = D.skill;
+  $('endtag').textContent = D.tagline;
+  $('endcmd').innerHTML = `<b>$</b> ${D.cmd}`;
+  $('endtags').innerHTML = (D.tags || []).map(t => `<span>${t}</span>`).join('');
+  $('endurl').textContent = D.url || '';
+  const LABELS = D.labels || ['cheap', 'uncheap'];
+
+  const N = S.before.length;
+  const INTRO = 0.5, SEG = 3.0, OUTRO = 3.4;
+  window.TOTAL = INTRO + N * SEG + OUTRO;
+
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  const eo = t => 1 - Math.pow(1 - t, 3);
+  const seg = (u, a, b) => clamp((u - a) / (b - a));
+
+  const PH = { x: 576 + 12, y: 128 + 12 };
+  const DROP = { x: PH.x + 195, y: PH.y + 400 };
+  const SLOT = { x: 175 + 85, y: 440 + 85 };
+
+  const cache = ['', '', ''];
+  function setLayer(k, html) {
+    const key = html ? html.length + ':' + html.slice(40, 120) : '';
+    const el = $('L' + k);
+    if (cache[k] !== key) { el.innerHTML = html || ''; cache[k] = key; }
+    return el;
+  }
+
+  const CS = 15, GW = Math.ceil(390 / CS), GH = Math.ceil(844 / CS);
+  let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const cells = [];
+  const ox = 195, oy = 400, maxD = Math.hypot(260, 470);
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    const cx = i * CS + CS / 2, cy = j * CS + CS / 2;
+    cells.push({ i, j, th: Math.hypot(cx - ox, cy - oy) / maxD * 0.72 + rnd() * 0.28, c: rnd() });
+  }
+  const mc = document.createElement('canvas'); mc.width = 390; mc.height = 844; const mx = mc.getContext('2d');
+  const fx = $('fx').getContext('2d');
+  const PAL = D.palette || ['#FF5A1F', '#1C1917', '#FFD9C7', '#ffffff', '#E8E1D9', '#FFB48A'];
+
+  function dissolve(el, p) {
+    fx.clearRect(0, 0, 390, 844);
+    if (p <= 0) { el.style.webkitMaskImage = el.style.maskImage = 'linear-gradient(transparent,transparent)'; return; }
+    if (p >= 1.05) { el.style.webkitMaskImage = el.style.maskImage = 'none'; return; }
+    mx.clearRect(0, 0, 390, 844); mx.fillStyle = '#fff';
+    for (const c of cells) {
+      const x = c.i * CS, y = c.j * CS;
+      if (c.th < p) mx.fillRect(x, y, CS, CS);
+      const d = p - c.th;
+      if (d > 0 && d < 0.09) {
+        const col = PAL[Math.floor(c.c * PAL.length)];
+        fx.globalAlpha = 0.92 * (1 - d / 0.09); fx.fillStyle = col;
+        fx.fillRect(x + 1, y + 1, CS - 2, CS - 2);
+        if (col === '#ffffff') { fx.strokeStyle = '#E0D7CD'; fx.lineWidth = 1; fx.strokeRect(x + 1.5, y + 1.5, CS - 3, CS - 3); }
+      } else if (d <= 0 && d > -0.05) {
+        fx.globalAlpha = 0.55 * (1 + d / 0.05); fx.strokeStyle = '#C9BFB4'; fx.lineWidth = 1; fx.strokeRect(x + 2.5, y + 2.5, CS - 5, CS - 5);
+      }
+    }
+    fx.globalAlpha = 1;
+    const url = 'url(' + mc.toDataURL() + ')';
+    el.style.webkitMaskImage = el.style.maskImage = url;
+    el.style.webkitMaskSize = el.style.maskSize = '100% 100%';
+  }
+  function anim(el, t) {
+    el.style.setProperty('--spin', (t * 360 * 1.2) % 360 + 'deg');
+    el.style.setProperty('--sh', (((t * 0.9) % 1) * 140 - 20) + '%');
+    el.style.setProperty('--t', t);
+  }
+
+  window.render = function (t) {
+    const tile = $('tile'), cur = $('cursor'), end = $('end');
+    const tEnd = INTRO + N * SEG;
+    const o = seg(t, tEnd, tEnd + 0.55);
+    end.style.opacity = o;
+    [...end.children].forEach((c, i) => { const q = eo(seg(t, tEnd + 0.15 + i * 0.08, tEnd + 0.7 + i * 0.08));
+      c.style.opacity = q; c.style.transform = `translateY(${lerp(18, 0, q)}px)`; });
+    $('cap').style.opacity = 1 - o; $('dropno').style.opacity = 1 - o;
+    const ip = eo(seg(t, 0, INTRO));
+
+    let k = Math.floor((t - INTRO) / SEG); k = clamp(k, 0, N - 1);
+    const u = clamp(t - INTRO - k * SEG, 0, SEG + 5);
+
+    const L0 = setLayer(0, k > 0 ? S.after[k - 1] : '');
+    const L1 = setLayer(1, S.before[k]);
+    const L2 = setLayer(2, S.after[k]);
+    [L0, L1, L2].forEach(l => anim(l, t));
+    const sl = k > 0 ? ease(seg(u, 0, 0.42)) : 1;
+    L0.style.transform = `translateX(${-sl * 30}%)`; L0.style.opacity = 1 - sl * 0.6; L0.style.display = sl >= 1 ? 'none' : 'block';
+    L1.style.transform = `translateX(${(1 - sl) * 100}%)`;
+    L1.style.boxShadow = sl < 1 ? '-10px 0 30px rgba(0,0,0,.15)' : 'none';
+    L2.style.transform = L1.style.transform;
+
+    const T_GRAB = 0.78, T_DROP = 1.38, T_DONE = 2.0;
+    const p = seg(u, T_DROP, T_DONE) * 1.08;
+    dissolve(L2, u < T_DROP ? 0 : (u >= T_DONE ? 2 : p));
+
+    const dg = ease(seg(u, T_GRAB, T_DROP));
+    const arcY = -Math.sin(dg * Math.PI) * 60;
+    let tx = lerp(SLOT.x, DROP.x, dg), ty = lerp(SLOT.y, DROP.y, dg) + arcY;
+    let ts = u < T_GRAB ? 1 : lerp(1.06, 0.78, dg), to = 1;
+    if (u >= T_GRAB - 0.08 && u < T_GRAB) ts = lerp(1, 1.06, seg(u, T_GRAB - 0.08, T_GRAB));
+    if (u >= T_DROP) {
+      const sw = eo(seg(u, T_DROP, T_DROP + 0.16));
+      ts = lerp(0.78, 0.2, sw); to = 1 - sw;
+      const back = eo(seg(u, T_DONE + 0.05, T_DONE + 0.4));
+      if (back > 0) { tx = SLOT.x; ty = SLOT.y; ts = lerp(0.7, 1, back); to = back; }
+    }
+    tile.style.transform = `translate(${tx - SLOT.x}px, ${ty - SLOT.y}px) scale(${ts}) rotate(${Math.sin(dg * Math.PI) * -6}deg)`;
+    tile.style.opacity = to * (1 - o);
+    tile.style.boxShadow = dg > 0 && dg < 1 ? '0 40px 60px rgba(0,0,0,.18), 0 6px 14px rgba(0,0,0,.08)' : '';
+
+    const REST = { x: SLOT.x + 160, y: SLOT.y + 230 };
+    const after = { x: 470, y: 820 };
+    let cx, cy, cs = 1;
+    if (u < T_GRAB - 0.1) {
+      const from = k === 0 ? REST : after;
+      const a = ease(seg(u, 0.12, T_GRAB - 0.12));
+      cx = lerp(from.x, SLOT.x + 22, a); cy = lerp(from.y, SLOT.y + 18, a);
+    } else if (u < T_DROP) { cx = tx + 22; cy = ty + 18; cs = u < T_GRAB + 0.06 ? 0.86 : 0.92; }
+    else { const a = ease(seg(u, T_DROP + 0.05, T_DROP + 0.7)); cx = lerp(DROP.x + 22, after.x, a); cy = lerp(DROP.y + 18, after.y, a); }
+    if (u >= T_GRAB - 0.1 && u < T_GRAB) { cx = SLOT.x + 22; cy = SLOT.y + 18; cs = lerp(1, .86, seg(u, T_GRAB - .1, T_GRAB)); }
+    cur.style.transform = `translate(${cx - 6}px, ${cy - 4}px) scale(${cs})`;
+    cur.style.opacity = (1 - o) * ip;
+
+    const isUn = u >= T_DROP + 0.25;
+    $('label').textContent = isUn ? LABELS[1] : LABELS[0];
+    $('label').style.color = isUn ? 'var(--accent)' : 'var(--ink)';
+    $('rule').textContent = isUn ? S.meta[k].rule : '';
+    $('count').textContent = `${String(k + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')} · ${S.meta[k].name.toUpperCase()}`;
+    for (const id of ['label', 'rule', 'count', 'slot']) $(id).style.opacity = 1 - o;
+    const pu = seg(u, T_DROP, T_DROP + 0.45);
+    const punch = u >= T_DROP ? Math.sin(pu * Math.PI) * 0.018 * (1 - pu * 0.5) : 0;
+    $('phone').style.transform = `translateY(${lerp(40, 0, ip)}px) scale(${1 + punch})`;
+    $('phone').style.opacity = ip * (1 - o);
+    return true;
+  };
+  render(0);
+}
+</script>
+</body></html>

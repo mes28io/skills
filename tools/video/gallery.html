@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Before / after</title>
+<link rel="stylesheet" href="phone.css">
+<style>
+body{margin:0;background:#F1EEEA;font-family:-apple-system,system-ui,sans-serif;color:#1C1917}
+.row{display:flex;gap:40px;align-items:flex-start;padding:28px 48px}
+.col{display:flex;flex-direction:column;align-items:center;gap:14px}
+.col > .lbl{font-size:15px;font-weight:700;letter-spacing:.6px;color:#A29C96}.col > .lbl.after{color:var(--accent,#FF5A1F)}
+.meta{width:300px;padding-top:330px}.meta > .mh{font-weight:700;margin:0 0 6px;font-size:28px;letter-spacing:-.6px}.meta > .mp{margin:0;color:#57534E;font-size:18px;line-height:1.4}
+body > .ttl{font-weight:800;margin:0;padding:36px 48px 0;font-size:30px;letter-spacing:-.8px}
+</style></head><body><div class="ttl" id="t"></div><div id="g"></div>
+<script>
+const dir=(new URLSearchParams(location.search).get('drop')||'').replace(/\/?$/,'/');
+const only=new URLSearchParams(location.search).get('only');
+const load=s=>new Promise(r=>{const e=document.createElement('script');e.src=s;e.onload=r;document.head.appendChild(e)});
+(async()=>{await load(dir+'drop.js');const D=window.DROP;
+for(const c of D.css||[]){const l=document.createElement('link');l.rel='stylesheet';l.href=dir+c;document.head.appendChild(l)}
+for(const j of D.js||[])await load(dir+j);
+document.documentElement.style.setProperty('--accent',D.accent||'#FF5A1F');
+const S=D.screens(),L=D.labels||['cheap','uncheap'];document.getElementById('t').textContent=D.skill+' — before / after';
+const ph=h=>'<div class="phone"><i class="btn-side b-act"></i><i class="btn-side b-vu"></i><i class="btn-side b-vd"></i><i class="btn-side b-pw"></i><div class="screen" style="width:390px;height:844px"><div class="island"></div>'+h+'</div></div>';
+document.getElementById('g').innerHTML=S.before.map((b,i)=>only&&!only.split(',').includes(String(i+1))?'':
+ `<div class="row"><div class="meta"><div class="mh">${i+1}. ${S.meta[i].name}</div><div class="mp">${S.meta[i].rule}</div></div><div class="col">${ph(b)}<div class="lbl">${L[0].toUpperCase()}</div></div><div class="col">${ph(S.after[i])}<div class="lbl after">${L[1].toUpperCase()}</div></div></div>`).join('');
+await document.fonts.ready;window.READY=true})();
+</script></body></html>
