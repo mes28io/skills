@@ -2,13 +2,16 @@
 window.DROP = {
   num: 2, count: 6,
   skill: 'paywall-that-converts',
-  tagline: 'A Claude Code skill for paywalls that convert through trust, not tricks.',
+  tagline: 'a free skill for Claude Code and any agent.',
   caption: ['Same paywall. Same prompt.', 'One skill.'],
+  headline: ['Same paywall.', 'One skill.'],
+  endTitle: ['Paywalls that convert', 'through trust.'],
+  beforeLine: 'Built without the skill.',
   labels: ['tricks', 'trust'],
   accent: '#2F5BFF',
-  palette: ['#2F5BFF', '#0F1222', '#C9D6FF', '#ffffff', '#E6E8EF', '#8FA8FF'],
+  palette: ['#2F5BFF', '#C9D6FF', '#ffffff', '#E6E8EF', '#8FA8FF', '#DDE4FF'],
   cmd: 'npx skills add mes28io/skills --skill paywall-that-converts',
-  tags: ['12 rules', 'StoreKit · RevenueCat · Web', 'Free & open source'],
+  tags: ['12 rules', 'Free', 'Open source'],
   url: 'github.com/mes28io/skills',
   mark: `<svg viewBox="0 0 92 92"><rect x="14" y="14" width="56" height="64" rx="12" fill="none" stroke="#111" stroke-width="5"/>
     <rect x="24" y="26" width="24" height="5" rx="2.5" fill="#111"/><rect x="24" y="38" width="36" height="9" rx="4.5" fill="#d6dae6"/><rect x="24" y="52" width="36" height="9" rx="4.5" fill="#d6dae6"/>

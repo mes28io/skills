@@ -1,61 +1,77 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <title>Skill drop stage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&display=block">
 <link rel="stylesheet" href="phone.css">
 <style>
-  :root { --accent: #FF5A1F; --bg: #F3F0EC; --ink: #1C1917; --muted: #A29C96; --slot: #E9E4DE; --dash: #CDC5BC; }
-  html, body { margin: 0; width: 1080px; height: 1080px; overflow: hidden; background: var(--bg); }
-  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: var(--ink); }
-  #stage { position: absolute; inset: 0; background: radial-gradient(900px 700px at 72% 52%, #FBF9F6 0%, var(--bg) 60%, #EEEAE5 100%); }
-  .cap { position: absolute; left: 0; right: 0; top: 52px; text-align: center; font-size: 26px; font-weight: 600; letter-spacing: -.4px; }
-  .cap span { color: var(--muted); font-weight: 500; }
-  .drop { position: absolute; left: 44px; top: 48px; font-size: 15px; font-weight: 700; letter-spacing: .8px; color: var(--muted); }
+  :root { --accent: #2F5BFF; --paper: #F4F1EC; --ink: #1A1816; --ink2: #5E5850; --ink3: #9C958C; --hair: rgba(26,24,22,.14); }
+  html, body { margin: 0; width: 1080px; height: 1080px; overflow: hidden; background: var(--paper); }
+  body { font-family: "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: var(--ink); }
+  .mono { font-family: "Geist Mono", ui-monospace, monospace; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink3); }
+  .serif { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; }
+  #stage { position: absolute; inset: 0; }
 
-  #phone { position: absolute; left: 576px; top: 128px; transform-origin: 50% 50%; }
+  #tl { position: absolute; left: 72px; top: 66px; }
+  #tl b { color: var(--ink); font-weight: 500; }
+  #head { position: absolute; left: 70px; top: 110px; font-size: 76px; line-height: .98; letter-spacing: -1.6px; }
+  #head i { color: var(--accent); }
+
+  #slot { position: absolute; left: 72px; top: 378px; width: 124px; height: 124px; border-radius: 32px; box-shadow: inset 0 0 0 1.5px var(--hair); }
+  #slot::after { content: ""; position: absolute; inset: 14px; border-radius: 22px; border: 1.5px dashed rgba(26,24,22,.16); }
+  #tile { position: absolute; left: 72px; top: 378px; width: 124px; height: 124px; border-radius: 32px; background: #fff;
+    box-shadow: 0 1px 0 #fff inset, 0 0 0 1px rgba(26,24,22,.06), 0 14px 30px rgba(40,30,20,.10); display: grid; place-items: center; transform-origin: 50% 50%; z-index: 20; }
+  #tile svg { width: 68px; height: 68px; }
+  #hint { position: absolute; left: 220px; top: 428px; }
+
+  #state { position: absolute; left: 64px; top: 548px; height: 150px; width: 500px; }
+  #state div { position: absolute; left: 0; top: 0; font-size: 150px; line-height: 1; font-style: italic; letter-spacing: -3px; white-space: nowrap; }
+  #hair { position: absolute; left: 72px; top: 724px; width: 410px; height: 1px; background: var(--hair); }
+  #rule { position: absolute; left: 72px; top: 746px; width: 410px; font-size: 23px; line-height: 1.4; color: var(--ink2); font-weight: 400; letter-spacing: -.2px; }
+
+  #prog { position: absolute; left: 72px; top: 980px; display: flex; align-items: center; gap: 18px; }
+  #ticks { display: flex; gap: 6px; }
+  #ticks i { width: 28px; height: 2px; background: rgba(26,24,22,.14); border-radius: 1px; }
+  #ticks i.on { background: var(--ink); }
+
+  #phone { position: absolute; left: 594px; top: 106px; transform-origin: 50% 50%; }
+  .phone { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.14), inset 0 0 0 4px #0b0b0c, 0 60px 100px -30px rgba(40,30,20,.32), 0 20px 40px -18px rgba(40,30,20,.22) !important; }
   #screen { position: relative; width: 390px; height: 844px; border-radius: 54px; overflow: hidden; background: #fff; isolation: isolate; }
   #screen > .lay { position: absolute; inset: 0; }
   #fx { position: absolute; inset: 0; z-index: 70; pointer-events: none; }
+  #cursor { position: absolute; left: 0; top: 0; width: 34px; height: 34px; z-index: 100; transform-origin: 5px 3px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.2)); }
 
-  #slot { position: absolute; left: 175px; top: 440px; width: 170px; height: 170px; border-radius: 42px; background: var(--slot); box-shadow: inset 0 2px 6px rgba(60,40,20,.07); }
-  #slot::after { content: ""; position: absolute; inset: 18px; border-radius: 28px; border: 2px dashed var(--dash); }
-  #tile { position: absolute; left: 175px; top: 440px; width: 170px; height: 170px; border-radius: 42px; background: #fff;
-    box-shadow: 0 1px 0 #fff inset, 0 16px 36px rgba(60,40,20,.13), 0 2px 6px rgba(60,40,20,.06); display: grid; place-items: center; transform-origin: 50% 50%; z-index: 20; }
-  #tile svg { width: 92px; height: 92px; }
-  #label { position: absolute; left: 110px; width: 300px; top: 640px; text-align: center; font-size: 30px; font-weight: 700; letter-spacing: -.6px; }
-  #rule { position: absolute; left: 80px; width: 360px; top: 690px; text-align: center; font-size: 19px; line-height: 1.35; color: #78716C; font-weight: 500; }
-  #count { position: absolute; left: 110px; width: 300px; top: 386px; text-align: center; font-size: 16px; font-weight: 600; color: var(--muted); letter-spacing: .6px; }
-  #cursor { position: absolute; left: 0; top: 0; width: 40px; height: 40px; z-index: 100; transform-origin: 6px 4px; }
-
-  #end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg); opacity: 0; }
-  #end .mk { width: 150px; height: 150px; border-radius: 38px; background: #fff; display: grid; place-items: center; box-shadow: 0 14px 34px rgba(0,0,0,.1); }
-  #end .mk svg { width: 82px; height: 82px; }
-  #end .no { margin-top: 34px; font-size: 17px; font-weight: 700; letter-spacing: 1px; color: var(--accent); }
-  #end h1 { font-size: 64px; letter-spacing: -2px; margin: 8px 0 10px; font-weight: 800; }
-  #end p { font-size: 26px; color: #57534E; margin: 0; font-weight: 500; letter-spacing: -.3px; }
-  #end .cmd { margin-top: 42px; font: 500 21px/1 "SF Mono", ui-monospace, Menlo, monospace; background: var(--ink); color: #fff; padding: 22px 28px; border-radius: 18px; letter-spacing: -.3px; box-shadow: 0 14px 30px rgba(28,25,23,.18); }
-  #end .cmd b { color: var(--accent); font-weight: 500; filter: brightness(1.25); }
-  #end .tags { margin-top: 26px; display: flex; gap: 10px; }
-  #end .tags span { font-size: 17px; font-weight: 600; color: #57534E; border: 1.5px solid #DDD5CC; background: #FBF9F6; padding: 9px 16px; border-radius: 20px; }
-  #end .url { margin-top: 22px; font-size: 19px; color: #78716C; font-weight: 500; }
+  #end { position: absolute; inset: 0; background: var(--paper); opacity: 0; }
+  #end > * { position: absolute; }
+  #end .mk { left: 72px; top: 214px; width: 96px; height: 96px; border-radius: 26px; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 1px rgba(26,24,22,.06), 0 12px 26px rgba(40,30,20,.08); }
+  #end .mk svg { width: 54px; height: 54px; }
+  #end h1 { left: 68px; top: 350px; margin: 0; font-size: 100px; line-height: .96; letter-spacing: -2.6px; }
+  #end h1 i { color: var(--accent); }
+  #end p { left: 72px; top: 580px; margin: 0; width: 800px; font-size: 25px; line-height: 1.4; color: var(--ink2); letter-spacing: -.2px; font-weight: 400; }
+  #end .cmd { left: 72px; top: 676px; font-family: "Geist Mono", monospace; font-size: 22px; color: var(--ink); padding: 22px 26px; border-radius: 14px;
+    box-shadow: inset 0 0 0 1.5px rgba(26,24,22,.18); background: rgba(255,255,255,.55); letter-spacing: -.2px; white-space: nowrap; }
+  #end .cmd span { color: var(--ink3); margin-right: 14px; }
+  #end .foot1 { left: 72px; top: 980px; } #end .foot2 { right: 72px; top: 980px; } #end .foot2 b { color: var(--ink); font-weight: 500; }
 </style></head>
 <body>
 <div id="stage">
-  <div class="drop" id="dropno"></div>
-  <div class="cap" id="cap"></div>
-  <div id="count"></div>
+  <div id="tl" class="mono"></div>
+  <div id="head" class="serif"></div>
   <div id="slot"></div>
-  <div id="label"></div>
+  <div id="hint" class="mono"></div>
+  <div id="state" class="serif"><div id="sA"></div><div id="sB"></div></div>
+  <div id="hair"></div>
   <div id="rule"></div>
+  <div id="prog" class="mono"><span id="count"></span><div id="ticks"></div></div>
   <div id="phone" class="phone"><i class="btn-side b-act"></i><i class="btn-side b-vu"></i><i class="btn-side b-vd"></i><i class="btn-side b-pw"></i>
     <div id="screen"><div class="island"></div><div class="lay" id="L0"></div><div class="lay" id="L1"></div><div class="lay" id="L2"></div><canvas id="fx" width="390" height="844"></canvas></div></div>
   <div id="tile"></div>
-  <svg id="cursor" viewBox="0 0 40 40"><path d="M6 4 L6 30 L12.5 24 L17 34 L21.5 32 L17 22.5 L26 22.5 Z" fill="#111" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
-  <div id="end"><div class="mk" id="endmk"></div><div class="no" id="endno"></div><h1 id="endtitle"></h1><p id="endtag"></p>
-    <div class="cmd" id="endcmd"></div><div class="tags" id="endtags"></div><div class="url" id="endurl"></div></div>
+  <svg id="cursor" viewBox="0 0 40 40"><path d="M7 4 L7 31 L13.5 25 L18 35 L22.5 33 L18 23.5 L27 23.5 Z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+  <div id="end"><div class="mk" id="endmk"></div><h1 class="serif" id="endtitle"></h1><p id="endtag"></p>
+    <div class="cmd" id="endcmd"></div><div class="mono foot1" id="endtags"></div><div class="mono foot2" id="endurl"></div></div>
 </div>
 
 <script>
-// ---- load the drop: stage.html?drop=<path to drop folder, relative to this file> ----
 const DROP_DIR = (new URLSearchParams(location.search).get('drop') || '').replace(/\/?$/, '/');
 const load = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
 const css = (href) => new Promise((res) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = res; l.onerror = res; document.head.appendChild(l); });
@@ -65,29 +81,38 @@ const css = (href) => new Promise((res) => { const l = document.createElement('l
   const D = window.DROP;
   for (const c of D.css || []) await css(DROP_DIR + c);
   for (const j of D.js || []) await load(DROP_DIR + j);
-  await document.fonts.ready;
   init(D);
+  await Promise.all(['400 76px "Instrument Serif"', 'italic 400 76px "Instrument Serif"', '400 23px Geist', '500 23px Geist', '400 13px "Geist Mono"', '500 13px "Geist Mono"']
+    .map(f => document.fonts.load(f).catch(() => {})));
+  await document.fonts.ready;
+  window.FONTS_OK = document.fonts.check('italic 400 76px "Instrument Serif"') && document.fonts.check('400 23px Geist');
+  render(0);
   window.READY = true;
 })();
 
 function init(D) {
-  const S = D.screens();                       // { before: [...html], after: [...html], meta: [{name, rule}] }
-  const r = document.documentElement.style;
-  if (D.accent) r.setProperty('--accent', D.accent);
+  const S = D.screens();
   const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
+  if (D.accent) document.documentElement.style.setProperty('--accent', D.accent);
   $('tile').innerHTML = D.mark; $('endmk').innerHTML = D.mark;
-  $('cap').innerHTML = `${D.caption[0]} <span>${D.caption[1]}</span>`;
-  $('dropno').textContent = D.num ? `SKILL DROP #${D.num}` : '';
-  $('endno').textContent = D.num ? `SKILL DROP #${D.num}` : '';
-  $('endtitle').textContent = D.skill;
-  $('endtag').textContent = D.tagline;
-  $('endcmd').innerHTML = `<b>$</b> ${D.cmd}`;
-  $('endtags').innerHTML = (D.tags || []).map(t => `<span>${t}</span>`).join('');
-  $('endurl').textContent = D.url || '';
+  $('tl').innerHTML = `Skill drop ${pad(D.num)} &nbsp;—&nbsp; <b>${D.skill}</b>`;
+  const H = D.headline || ['Same prompt.', 'One skill.'];
+  $('head').innerHTML = `${H[0]}<br><i>${H[1]}</i>`;
+  $('hint').textContent = 'the skill';
+  const E = D.endTitle || [D.skill, ''];
+  $('endtitle').innerHTML = `${E[0]}<br><i>${E[1]}</i>`;
+  $('endtag').innerHTML = `<b style="color:var(--ink);font-weight:500">${D.skill}</b> — ${D.tagline}`;
+  $('endcmd').innerHTML = `<span>$</span>${D.cmd}`;
+  $('endtags').textContent = (D.tags || []).join('  ·  ');
+  $('endurl').innerHTML = `<b>${D.url || ''}</b>`;
   const LABELS = D.labels || ['cheap', 'uncheap'];
+  $('sA').textContent = LABELS[0]; $('sB').textContent = LABELS[1]; $('sB').style.color = 'var(--accent)';
 
   const N = S.before.length;
-  const INTRO = 0.5, SEG = 3.0, OUTRO = 3.4;
+  $('ticks').innerHTML = Array.from({ length: N }, () => '<i></i>').join('');
+  const ticks = [...$('ticks').children];
+  const INTRO = 0.6, SEG = 3.0, OUTRO = 3.6;
   window.TOTAL = INTRO + N * SEG + OUTRO;
 
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -96,9 +121,9 @@ function init(D) {
   const eo = t => 1 - Math.pow(1 - t, 3);
   const seg = (u, a, b) => clamp((u - a) / (b - a));
 
-  const PH = { x: 576 + 12, y: 128 + 12 };
+  const PH = { x: 594 + 12, y: 106 + 12 };
   const DROP = { x: PH.x + 195, y: PH.y + 400 };
-  const SLOT = { x: 175 + 85, y: 440 + 85 };
+  const SLOT = { x: 72 + 62, y: 378 + 62 };
 
   const cache = ['', '', ''];
   function setLayer(k, html) {
@@ -108,17 +133,18 @@ function init(D) {
     return el;
   }
 
-  const CS = 15, GW = Math.ceil(390 / CS), GH = Math.ceil(844 / CS);
-  let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  // finer, lighter dissolve
+  const CS = 10, GW = Math.ceil(390 / CS), GH = Math.ceil(844 / CS);
+  let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const cells = [];
   const ox = 195, oy = 400, maxD = Math.hypot(260, 470);
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
     const cx = i * CS + CS / 2, cy = j * CS + CS / 2;
-    cells.push({ i, j, th: Math.hypot(cx - ox, cy - oy) / maxD * 0.72 + rnd() * 0.28, c: rnd() });
+    cells.push({ i, j, th: Math.hypot(cx - ox, cy - oy) / maxD * 0.78 + rnd() * 0.22, c: rnd() });
   }
   const mc = document.createElement('canvas'); mc.width = 390; mc.height = 844; const mx = mc.getContext('2d');
   const fx = $('fx').getContext('2d');
-  const PAL = D.palette || ['#FF5A1F', '#1C1917', '#FFD9C7', '#ffffff', '#E8E1D9', '#FFB48A'];
+  const PAL = D.palette || ['#2F5BFF', '#C9D6FF', '#ffffff', '#E6E8EF', '#8FA8FF', '#DDE4FF'];
 
   function dissolve(el, p) {
     fx.clearRect(0, 0, 390, 844);
@@ -129,35 +155,32 @@ function init(D) {
       const x = c.i * CS, y = c.j * CS;
       if (c.th < p) mx.fillRect(x, y, CS, CS);
       const d = p - c.th;
-      if (d > 0 && d < 0.09) {
+      if (d > 0 && d < 0.07) {
         const col = PAL[Math.floor(c.c * PAL.length)];
-        fx.globalAlpha = 0.92 * (1 - d / 0.09); fx.fillStyle = col;
+        fx.globalAlpha = 0.85 * (1 - d / 0.07); fx.fillStyle = col;
         fx.fillRect(x + 1, y + 1, CS - 2, CS - 2);
-        if (col === '#ffffff') { fx.strokeStyle = '#E0D7CD'; fx.lineWidth = 1; fx.strokeRect(x + 1.5, y + 1.5, CS - 3, CS - 3); }
-      } else if (d <= 0 && d > -0.05) {
-        fx.globalAlpha = 0.55 * (1 + d / 0.05); fx.strokeStyle = '#C9BFB4'; fx.lineWidth = 1; fx.strokeRect(x + 2.5, y + 2.5, CS - 5, CS - 5);
       }
     }
     fx.globalAlpha = 1;
-    const url = 'url(' + mc.toDataURL() + ')';
-    el.style.webkitMaskImage = el.style.maskImage = url;
+    el.style.webkitMaskImage = el.style.maskImage = 'url(' + mc.toDataURL() + ')';
     el.style.webkitMaskSize = el.style.maskSize = '100% 100%';
   }
   function anim(el, t) {
     el.style.setProperty('--spin', (t * 360 * 1.2) % 360 + 'deg');
     el.style.setProperty('--sh', (((t * 0.9) % 1) * 140 - 20) + '%');
-    el.style.setProperty('--t', t);
   }
 
   window.render = function (t) {
     const tile = $('tile'), cur = $('cursor'), end = $('end');
     const tEnd = INTRO + N * SEG;
-    const o = seg(t, tEnd, tEnd + 0.55);
+    const o = seg(t, tEnd, tEnd + 0.6);
     end.style.opacity = o;
-    [...end.children].forEach((c, i) => { const q = eo(seg(t, tEnd + 0.15 + i * 0.08, tEnd + 0.7 + i * 0.08));
-      c.style.opacity = q; c.style.transform = `translateY(${lerp(18, 0, q)}px)`; });
-    $('cap').style.opacity = 1 - o; $('dropno').style.opacity = 1 - o;
+    [...end.children].forEach((c, i) => { const q = eo(seg(t, tEnd + 0.2 + i * 0.09, tEnd + 0.9 + i * 0.09));
+      c.style.opacity = q; c.style.transform = `translateY(${lerp(14, 0, q)}px)`; });
     const ip = eo(seg(t, 0, INTRO));
+    for (const id of ['head', 'slot', 'hint', 'state', 'hair', 'rule', 'prog']) $(id).style.opacity = ip * (1 - o);
+    $('tl').style.opacity = 1;
+    $('head').style.transform = `translateY(${lerp(12, 0, ip)}px)`;
 
     let k = Math.floor((t - INTRO) / SEG); k = clamp(k, 0, N - 1);
     const u = clamp(t - INTRO - k * SEG, 0, SEG + 5);
@@ -166,57 +189,62 @@ function init(D) {
     const L1 = setLayer(1, S.before[k]);
     const L2 = setLayer(2, S.after[k]);
     [L0, L1, L2].forEach(l => anim(l, t));
-    const sl = k > 0 ? ease(seg(u, 0, 0.42)) : 1;
+    const sl = k > 0 ? ease(seg(u, 0, 0.45)) : 1;
     L0.style.transform = `translateX(${-sl * 30}%)`; L0.style.opacity = 1 - sl * 0.6; L0.style.display = sl >= 1 ? 'none' : 'block';
     L1.style.transform = `translateX(${(1 - sl) * 100}%)`;
-    L1.style.boxShadow = sl < 1 ? '-10px 0 30px rgba(0,0,0,.15)' : 'none';
+    L1.style.boxShadow = sl < 1 ? '-10px 0 30px rgba(0,0,0,.12)' : 'none';
     L2.style.transform = L1.style.transform;
 
-    const T_GRAB = 0.78, T_DROP = 1.38, T_DONE = 2.0;
-    const p = seg(u, T_DROP, T_DONE) * 1.08;
-    dissolve(L2, u < T_DROP ? 0 : (u >= T_DONE ? 2 : p));
+    const T_GRAB = 0.8, T_DROP = 1.4, T_DONE = 2.05;
+    dissolve(L2, u < T_DROP ? 0 : (u >= T_DONE ? 2 : seg(u, T_DROP, T_DONE) * 1.08));
 
     const dg = ease(seg(u, T_GRAB, T_DROP));
-    const arcY = -Math.sin(dg * Math.PI) * 60;
+    const arcY = -Math.sin(dg * Math.PI) * 70;
     let tx = lerp(SLOT.x, DROP.x, dg), ty = lerp(SLOT.y, DROP.y, dg) + arcY;
-    let ts = u < T_GRAB ? 1 : lerp(1.06, 0.78, dg), to = 1;
-    if (u >= T_GRAB - 0.08 && u < T_GRAB) ts = lerp(1, 1.06, seg(u, T_GRAB - 0.08, T_GRAB));
+    let ts = u < T_GRAB ? 1 : lerp(1.05, 0.82, dg), to = 1;
+    if (u >= T_GRAB - 0.08 && u < T_GRAB) ts = lerp(1, 1.05, seg(u, T_GRAB - 0.08, T_GRAB));
     if (u >= T_DROP) {
       const sw = eo(seg(u, T_DROP, T_DROP + 0.16));
-      ts = lerp(0.78, 0.2, sw); to = 1 - sw;
-      const back = eo(seg(u, T_DONE + 0.05, T_DONE + 0.4));
-      if (back > 0) { tx = SLOT.x; ty = SLOT.y; ts = lerp(0.7, 1, back); to = back; }
+      ts = lerp(0.82, 0.25, sw); to = 1 - sw;
+      const back = eo(seg(u, T_DONE + 0.05, T_DONE + 0.45));
+      if (back > 0) { tx = SLOT.x; ty = SLOT.y; ts = lerp(0.75, 1, back); to = back; }
     }
-    tile.style.transform = `translate(${tx - SLOT.x}px, ${ty - SLOT.y}px) scale(${ts}) rotate(${Math.sin(dg * Math.PI) * -6}deg)`;
-    tile.style.opacity = to * (1 - o);
-    tile.style.boxShadow = dg > 0 && dg < 1 ? '0 40px 60px rgba(0,0,0,.18), 0 6px 14px rgba(0,0,0,.08)' : '';
+    tile.style.transform = `translate(${tx - SLOT.x}px, ${ty - SLOT.y}px) scale(${ts}) rotate(${Math.sin(dg * Math.PI) * -5}deg)`;
+    tile.style.opacity = to * (1 - o) * ip;
+    tile.style.boxShadow = dg > 0 && dg < 1 ? '0 0 0 1px rgba(26,24,22,.06), 0 40px 60px rgba(40,30,20,.18)' : '';
+    $('hint').style.opacity = ip * (1 - o) * (u < T_GRAB ? 1 : 0) * (k === 0 ? 1 : 0);
 
-    const REST = { x: SLOT.x + 160, y: SLOT.y + 230 };
-    const after = { x: 470, y: 820 };
+    const REST = { x: 470, y: 900 }, after = { x: 520, y: 880 };
     let cx, cy, cs = 1;
     if (u < T_GRAB - 0.1) {
       const from = k === 0 ? REST : after;
-      const a = ease(seg(u, 0.12, T_GRAB - 0.12));
-      cx = lerp(from.x, SLOT.x + 22, a); cy = lerp(from.y, SLOT.y + 18, a);
-    } else if (u < T_DROP) { cx = tx + 22; cy = ty + 18; cs = u < T_GRAB + 0.06 ? 0.86 : 0.92; }
-    else { const a = ease(seg(u, T_DROP + 0.05, T_DROP + 0.7)); cx = lerp(DROP.x + 22, after.x, a); cy = lerp(DROP.y + 18, after.y, a); }
-    if (u >= T_GRAB - 0.1 && u < T_GRAB) { cx = SLOT.x + 22; cy = SLOT.y + 18; cs = lerp(1, .86, seg(u, T_GRAB - .1, T_GRAB)); }
-    cur.style.transform = `translate(${cx - 6}px, ${cy - 4}px) scale(${cs})`;
+      const a = ease(seg(u, 0.15, T_GRAB - 0.12));
+      cx = lerp(from.x, SLOT.x + 18, a); cy = lerp(from.y, SLOT.y + 14, a);
+    } else if (u < T_DROP) { cx = tx + 18; cy = ty + 14; cs = u < T_GRAB + 0.06 ? 0.86 : 0.93; }
+    else { const a = ease(seg(u, T_DROP + 0.05, T_DROP + 0.75)); cx = lerp(DROP.x + 18, after.x, a); cy = lerp(DROP.y + 14, after.y, a); }
+    if (u >= T_GRAB - 0.1 && u < T_GRAB) { cx = SLOT.x + 18; cy = SLOT.y + 14; cs = lerp(1, .86, seg(u, T_GRAB - .1, T_GRAB)); }
+    cur.style.transform = `translate(${cx - 5}px, ${cy - 3}px) scale(${cs})`;
     cur.style.opacity = (1 - o) * ip;
 
-    const isUn = u >= T_DROP + 0.25;
-    $('label').textContent = isUn ? LABELS[1] : LABELS[0];
-    $('label').style.color = isUn ? 'var(--accent)' : 'var(--ink)';
-    $('rule').textContent = isUn ? S.meta[k].rule : '';
-    $('count').textContent = `${String(k + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')} · ${S.meta[k].name.toUpperCase()}`;
-    for (const id of ['label', 'rule', 'count', 'slot']) $(id).style.opacity = 1 - o;
-    const pu = seg(u, T_DROP, T_DROP + 0.45);
-    const punch = u >= T_DROP ? Math.sin(pu * Math.PI) * 0.018 * (1 - pu * 0.5) : 0;
-    $('phone').style.transform = `translateY(${lerp(40, 0, ip)}px) scale(${1 + punch})`;
+    // state word: crossfade with a small vertical drift
+    const sw = ease(seg(u, T_DROP + 0.1, T_DROP + 0.55));
+    const sa = seg(sw, 0, 0.5), sb = ease(seg(sw, 0.4, 1));
+    $('sA').style.opacity = 1 - sa; $('sA').style.transform = `translateY(${-sa * 22}px)`; $('sA').style.filter = `blur(${sa * 6}px)`;
+    $('sB').style.opacity = sb; $('sB').style.transform = `translateY(${(1 - sb) * 22}px)`; $('sB').style.filter = `blur(${(1 - sb) * 6}px)`;
+    const rIn = ease(seg(u, T_DROP + 0.3, T_DROP + 0.7));
+    const intro = ease(seg(u, 0.05, 0.45));
+    $('rule').innerHTML = rIn > 0 ? S.meta[k].rule : (D.beforeLine || 'Built without the skill.');
+    $('rule').style.opacity = rIn > 0 ? rIn : (k === 0 ? 1 : intro);
+    $('rule').style.color = rIn > 0 ? 'var(--ink)' : 'var(--ink3)';
+    $('count').innerHTML = `${String(k + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')} &nbsp; ${S.meta[k].name}`;
+    ticks.forEach((el, i) => el.className = i <= k ? 'on' : '');
+
+    const pu = seg(u, T_DROP, T_DROP + 0.5);
+    const punch = u >= T_DROP ? Math.sin(pu * Math.PI) * 0.014 * (1 - pu * 0.5) : 0;
+    $('phone').style.transform = `translateY(${lerp(30, 0, ip)}px) scale(${1 + punch})`;
     $('phone').style.opacity = ip * (1 - o);
     return true;
   };
-  render(0);
 }
 </script>
 </body></html>
