@@ -1,5 +1,5 @@
 // Deterministic frame capture with headless Chrome over DevTools (no npm installs).
-// node record.mjs <dropDir> <outDir> [fps=30] [scale=2] [onlyTimesCsv]
+// node record.mjs <dropDir> <outDir> [fps=30] [scale=2] [onlyTimesCsv]   (or PAGE=page.html node record.mjs . <outDir> ...)
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { resolve, dirname, relative } from 'node:path';
@@ -30,7 +30,9 @@ const evalv = async (expression) => (await send('Runtime.evaluate', { expression
 await send('Page.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 1080, height: 1080, deviceScaleFactor: scale, mobile: false });
 const rel = relative(here, resolve(dropDir));
-await send('Page.navigate', { url: 'file://' + resolve(here, 'stage.html') + '?drop=' + encodeURIComponent(rel) });
+// PAGE=/path/to/page.html renders any page that sets window.READY, TOTAL and render(t).
+const url = process.env.PAGE ? 'file://' + resolve(process.env.PAGE) : 'file://' + resolve(here, 'stage.html') + '?drop=' + encodeURIComponent(rel);
+await send('Page.navigate', { url });
 for (let i = 0; i < 100 && !(await evalv('window.READY === true')); i++) await sleep(100);
 if (!(await evalv('window.READY === true'))) { console.error('stage never became READY — check drop.js'); chrome.kill(); process.exit(1); }
 const total = await evalv('TOTAL');
