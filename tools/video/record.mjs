@@ -8,12 +8,13 @@ import { fileURLToPath } from 'node:url';
 const [, , dropDir, outDir, fpsArg = '30', scaleArg = '2', only] = process.argv;
 const here = dirname(fileURLToPath(import.meta.url));
 const fps = +fpsArg, scale = +scaleArg;
+const W = +(process.env.W || 1080), H = +(process.env.H || 1080);
 mkdirSync(outDir, { recursive: true });
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const port = 9300 + Math.floor(Math.random() * 500);
 const prof = resolve(outDir, '.chrome-' + port);
 const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${port}`,
-  `--user-data-dir=${prof}`, '--allow-file-access-from-files', '--window-size=1080,1080', 'about:blank'], { stdio: 'ignore' });
+  `--user-data-dir=${prof}`, '--allow-file-access-from-files', `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let targets;
 for (let i = 0; i < 60; i++) {
@@ -28,7 +29,7 @@ const send = (method, params = {}) => new Promise(r => { const i = ++id; pending
 const evalv = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result.result?.value;
 
 await send('Page.enable');
-await send('Emulation.setDeviceMetricsOverride', { width: 1080, height: 1080, deviceScaleFactor: scale, mobile: false });
+await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: scale, mobile: false });
 const rel = relative(here, resolve(dropDir));
 // PAGE=/path/to/page.html renders any page that sets window.READY, TOTAL and render(t).
 const url = process.env.PAGE ? 'file://' + resolve(process.env.PAGE) : 'file://' + resolve(here, 'stage.html') + '?drop=' + encodeURIComponent(rel);
